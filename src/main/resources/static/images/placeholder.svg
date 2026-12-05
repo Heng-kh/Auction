@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Product Placeholder">
+  <defs>
+    <linearGradient id="bg-ph" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" rx="20" fill="url(#bg-ph)"/>
+  <!-- Subtle isometric box / product icon -->
+  <g transform="translate(200, 145)">
+    <polygon points="0,-54 54,-26 0,2 -54,-26" fill="#c7d2fe" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="-54,-26 0,2 0,62 -54,34" fill="#e0e7ff" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="54,-26 0,2 0,62 54,34" fill="#a5b4fc" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="-27" y1="-40" x2="27" y2="-12" stroke="#4f46e5" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="200" y="246" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="13" font-weight="600">Product Image</text>
+</svg>

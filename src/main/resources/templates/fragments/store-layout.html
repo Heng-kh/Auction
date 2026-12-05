@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title th:text="${title != null ? title + ' | JavaEcommerce' : 'JavaEcommerce'}">JavaEcommerce</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet"
+          crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand-lg store-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <span class="brand-mark"><i class="bi bi-bag-check-fill"></i></span>
+            <span>JavaEcommerce</span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#storeNavbarContent" aria-controls="storeNavbarContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="storeNavbarContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+                <li class="nav-item">
+                    <a class="nav-link"
+                       th:href="@{/shop}"
+                       th:classappend="${currentPath != null and (currentPath == '/' or #strings.startsWith(currentPath, '/shop') or #strings.startsWith(currentPath, '/products'))} ? 'active'">
+                        <i class="bi bi-grid me-1"></i>Shop
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link d-inline-flex align-items-center gap-1"
+                       th:href="@{/auctions}"
+                       th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/auctions')} ? 'active'">
+                        <span class="live-dot me-1"></span>Live Auctions
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link"
+                       th:href="@{/my-orders}"
+                       th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/my-orders')} ? 'active'">
+                        <i class="bi bi-receipt me-1"></i>My Orders
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <a class="nav-link"
+                       th:href="@{/my-wins}"
+                       th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/my-wins')} ? 'active'">
+                        <i class="bi bi-trophy me-1"></i>My Wins
+                    </a>
+                </li>
+            </ul>
+
+            <form class="d-flex navbar-search-form me-lg-3 my-2 my-lg-0" th:action="@{/shop}" method="get" role="search">
+                <input type="search" name="keyword" class="form-control form-control-sm"
+                       placeholder="Search products..." aria-label="Search products"
+                       th:value="${keyword}">
+                <button class="btn btn-primary btn-sm px-3" type="submit" aria-label="Search">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <a class="btn btn-outline-primary btn-sm cart-nav-btn px-3" th:href="@{/cart}">
+                    <i class="bi bi-cart3 me-1"></i>Cart
+                    <span class="badge rounded-pill text-bg-primary cart-count-badge ms-1"
+                          th:text="${cartItemCount ?: 0}">0</span>
+                </a>
+
+                <a class="btn btn-dark btn-sm px-3"
+                   sec:authorize="hasRole('ADMIN')"
+                   th:href="@{/admin/dashboard}">
+                    <i class="bi bi-speedometer2 me-1"></i>Admin Dashboard
+                </a>
+
+                <div class="d-flex align-items-center gap-2" sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-outline-secondary btn-sm px-3" th:href="@{/login}">Login</a>
+                    <a class="btn btn-primary btn-sm px-3" th:href="@{/register}">Register</a>
+                </div>
+
+                <div class="d-flex align-items-center gap-2" sec:authorize="isAuthenticated()">
+                    <span class="badge bg-light text-dark border py-2 px-2 fw-semibold">
+                        <i class="bi bi-person-circle text-primary me-1"></i>
+                        <span sec:authentication="name">user</span>
+                    </span>
+                    <form th:action="@{/logout}" method="post" class="d-inline m-0">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-box-arrow-right me-1"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="alerts" class="container mt-3">
+    <div th:if="${successMessage != null}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${successMessage}">Success</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage != null}" class="alert alert-danger alert-dismissible fade show shadow-sm" data-flash-error="true" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${warningMessage != null}" class="alert alert-warning alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+        <span th:text="${warningMessage}">Warning</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${infoMessage != null}" class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <span th:text="${infoMessage}">Info</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</div>
+
+<footer th:fragment="footer" class="store-footer mt-auto">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-md-5">
+                <div class="d-flex align-items-center gap-2 text-white fw-bold fs-5 mb-2">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white"
+                          style="width: 32px; height: 32px;">
+                        <i class="bi bi-bag-check-fill"></i>
+                    </span>
+                    JavaEcommerce
+                </div>
+                <p class="small mb-0">
+                    Modern E-Commerce storefront with real-time WebSocket auctions, JWT REST API,
+                    and seamless order fulfillment.
+                </p>
+            </div>
+            <div class="col-md-7">
+                <div class="d-flex flex-wrap justify-content-md-end gap-3 small">
+                    <a th:href="@{/shop}">Shop Catalog</a>
+                    <a th:href="@{/auctions}">Live Auctions</a>
+                    <a th:href="@{/cart}">Shopping Cart</a>
+                    <a th:href="@{/my-orders}" sec:authorize="isAuthenticated()">My Orders</a>
+                    <a th:href="@{/my-wins}" sec:authorize="isAuthenticated()">My Wins</a>
+                    <a th:href="@{/swagger-ui.html}">REST API Docs</a>
+                </div>
+                <div class="text-md-end small mt-2 text-secondary">
+                    &copy; 2026 JavaEcommerce. Built with Spring Boot 3, Thymeleaf &amp; STOMP WebSockets.
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            crossorigin="anonymous"></script>
+</th:block>
+
+<th:block th:fragment="auctionScripts">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"
+            crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"
+            crossorigin="anonymous"></script>
+    <script th:src="@{/js/auction-realtime.js}"></script>
+</th:block>
+</body>
+</html>

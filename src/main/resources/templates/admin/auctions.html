@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('Product Auctions', 'auctions', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Module 10: Product Auctions</h2>
+            <p class="text-muted small mb-0">Schedule live product auctions, close bidding early, or manage active lots.</p>
+        </div>
+        <a th:href="@{/admin/auctions/new}" class="btn btn-primary">
+            <i class="bi bi-hammer me-1"></i>New Auction
+        </a>
+    </div>
+
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Auction &amp; Product</th>
+                    <th>Pricing</th>
+                    <th>Bids / Leader</th>
+                    <th>Window</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(auctions)}">
+                    <td colspan="7" class="text-center text-muted py-5">No auctions configured yet.</td>
+                </tr>
+                <tr th:each="auc : ${auctions}">
+                    <td class="text-muted fw-semibold" th:text="'#' + ${auc.id}">#1</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:src="${auc.productImage != null and !#strings.isEmpty(auc.productImage) ? auc.productImage : '/images/placeholder.svg'}"
+                                 onerror="this.onerror=null;this.src='/images/placeholder.svg';"
+                                 class="table-thumb" alt="Product">
+                            <div>
+                                <div class="fw-bold text-dark" th:text="${auc.title}">Auction Title</div>
+                                <div class="small text-muted" th:text="${auc.productName}">Product Name</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="fw-bold text-primary"
+                             th:text="'Current: $' + ${#numbers.formatDecimal(auc.currentPrice != null ? auc.currentPrice : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                        <div class="small text-muted">
+                            Start: <span th:text="'$' + ${#numbers.formatDecimal(auc.startingPrice != null ? auc.startingPrice : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                            <span th:if="${auc.reservePrice != null}"
+                                  th:text="' | Reserve: $' + ${#numbers.formatDecimal(auc.reservePrice, 1, 'COMMA', 2, 'POINT')}"></span>
+                        </div>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/bids(auctionId=${auc.id})}"
+                           class="badge bg-primary-subtle text-primary border border-primary-subtle"
+                           th:text="${auc.totalBids} + ' bid(s)'">0 bid(s)</a>
+                        <div class="small text-muted mt-1" th:if="${auc.winnerName != null}">
+                            Winner: <strong class="text-success" th:text="${auc.winnerName}">Winner</strong>
+                        </div>
+                        <div class="small text-muted mt-1" th:if="${auc.winnerName == null and auc.highestBidderName != null}">
+                            Leader: <span th:text="${auc.highestBidderName}">Bidder</span>
+                        </div>
+                    </td>
+                    <td class="small">
+                        <div class="text-muted">
+                            Start: <span th:text="${auc.startTime != null ? #temporals.format(auc.startTime, 'yyyy-MM-dd HH:mm') : '-'}">-</span>
+                        </div>
+                        <div class="text-dark fw-medium">
+                            End: <span th:text="${auc.endTime != null ? #temporals.format(auc.endTime, 'yyyy-MM-dd HH:mm') : '-'}">-</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="' status-' + ${#strings.toLowerCase(auc.status.name())}"
+                              th:text="${auc.status.name()}">ACTIVE</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                            <a th:href="@{/auctions/{id}(id=${auc.id})}"
+                               target="_blank"
+                               class="btn btn-outline-secondary btn-sm"
+                               title="Open Storefront Live View">
+                                <i class="bi bi-broadcast"></i>
+                            </a>
+
+                            <a th:if="${auc.status.name() == 'ACTIVE' or auc.status.name() == 'SCHEDULED'}"
+                               th:href="@{/admin/auctions/{id}/edit(id=${auc.id})}"
+                               class="btn btn-outline-primary btn-sm"
+                               title="Edit">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <form th:if="${auc.status.name() == 'ACTIVE' or auc.status.name() == 'SCHEDULED'}"
+                                  th:action="@{/admin/auctions/{id}/close(id=${auc.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Close this auction now and award the winner if reserve is met?');">
+                                <button type="submit" class="btn btn-outline-success btn-sm" title="Close &amp; Award Winner">
+                                    Close
+                                </button>
+                            </form>
+
+                            <form th:if="${auc.status.name() == 'ACTIVE' or auc.status.name() == 'SCHEDULED'}"
+                                  th:action="@{/admin/auctions/{id}/cancel(id=${auc.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Cancel this auction?');">
+                                <button type="submit" class="btn btn-outline-warning btn-sm" title="Cancel Auction">
+                                    Cancel
+                                </button>
+                            </form>
+
+                            <form th:if="${auc.totalBids == 0}"
+                                  th:action="@{/admin/auctions/{id}/delete(id=${auc.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this auction permanently?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

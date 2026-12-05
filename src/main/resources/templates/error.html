@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/store-layout :: head('Error')}"></head>
+<body class="storefront-body">
+<nav th:replace="~{fragments/store-layout :: navbar}"></nav>
+
+<main class="storefront-main d-flex align-items-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center">
+                    <div class="mb-3">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger-subtle text-danger"
+                              style="width: 72px; height: 72px; font-size: 2rem;">
+                            <i class="bi bi-exclamation-octagon"></i>
+                        </span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge text-bg-danger px-3 py-2 rounded-pill fs-6"
+                              th:text="'HTTP ' + ${status ?: 500}">HTTP 500</span>
+                    </div>
+                    <h1 class="h3 fw-bold mt-2 mb-3"
+                        th:text="${errorTitle ?: error ?: 'Something Went Wrong'}">Something Went Wrong</h1>
+                    <p class="text-muted mb-4"
+                       th:text="${errorMessage ?: message ?: 'We could not complete your request. Please try again or return to the storefront.'}">
+                        Error details
+                    </p>
+
+                    <div class="bg-light rounded-3 p-3 text-start small text-muted mb-4"
+                         th:if="${(path != null and !#strings.isEmpty(path)) or timestamp != null}">
+                        <div th:if="${path != null and !#strings.isEmpty(path)}">
+                            <strong>Path:</strong> <span th:text="${path}">/</span>
+                        </div>
+                        <div th:if="${timestamp != null}">
+                            <strong>Time:</strong>
+                            <span th:text="${#temporals.format(timestamp, 'yyyy-MM-dd HH:mm:ss')}">2026-01-01</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-center flex-wrap gap-2">
+                        <a th:href="@{/}" class="btn btn-primary px-4">
+                            <i class="bi bi-house-door me-1"></i>Back to Home
+                        </a>
+                        <a th:href="@{/shop}" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-grid me-1"></i>Browse Shop
+                        </a>
+                        <a th:href="@{/auctions}" class="btn btn-outline-primary px-4">
+                            <i class="bi bi-broadcast me-1"></i>Live Auctions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/store-layout :: footer}"></footer>
+<th:block th:replace="~{fragments/store-layout :: scripts}"></th:block>
+</body>
+</html>

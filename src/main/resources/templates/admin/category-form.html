@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout(${isEdit} ? 'Edit Category' : 'New Category', 'categories', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1" th:text="${isEdit} ? 'Edit Category' : 'Create Category'">Category Form</h2>
+            <p class="text-muted small mb-0">Provide category metadata and image icon.</p>
+        </div>
+        <a th:href="@{/admin/categories}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Categories
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="admin-table-card p-4">
+                <form th:action="${isEdit} ? @{/admin/categories/{id}(id=${categoryId})} : @{/admin/categories}"
+                      th:object="${categoryRequest}"
+                      method="post"
+                      enctype="multipart/form-data">
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label fw-semibold">Category Name <span class="text-danger">*</span></label>
+                        <input type="text" id="name" th:field="*{name}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('name')} ? ' is-invalid'"
+                               placeholder="e.g. Smartphones" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Invalid name</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-semibold">Description</label>
+                        <textarea id="description" th:field="*{description}" rows="3"
+                                  class="form-control"
+                                  placeholder="Brief category description..."></textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-7">
+                            <label for="image" class="form-label fw-semibold">Image URL / Path</label>
+                            <input type="text" id="image" th:field="*{image}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('image')} ? ' is-invalid'"
+                                   placeholder="/images/phone-pro.svg or https://...">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('image')}" th:errors="*{image}">Invalid image</div>
+                            <div class="form-text">Use a built-in SVG (e.g. <code>/images/phone-pro.svg</code>) or upload an image file.</div>
+                        </div>
+                        <div class="col-12 col-md-5">
+                            <label for="imageFile" class="form-label fw-semibold">Or Upload Image File</label>
+                            <input type="file" id="imageFile" name="imageFile" class="form-control"
+                                   accept=".png,.jpg,.jpeg,.gif,.webp,.svg,image/*">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="statusSwitch" th:field="*{status}">
+                            <label class="form-check-label fw-semibold" for="statusSwitch">Active (visible on storefront)</label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a th:href="@{/admin/categories}" class="btn btn-light border">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i>
+                            <span th:text="${isEdit} ? 'Save Changes' : 'Create Category'">Save</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

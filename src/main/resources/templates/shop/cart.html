@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/store-layout :: head('Shopping Cart')}"></head>
+<body class="storefront-body">
+<nav th:replace="~{fragments/store-layout :: navbar}"></nav>
+<div th:replace="~{fragments/store-layout :: alerts}"></div>
+
+<main class="storefront-main py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Your Shopping Cart</h1>
+                <p class="text-muted small mb-0">
+                    Review item quantities before proceeding to checkout
+                </p>
+            </div>
+            <a th:href="@{/shop}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Continue Shopping
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(cart.items)}" class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <div class="fs-1 text-muted mb-2"><i class="bi bi-cart-x"></i></div>
+            <h2 class="h5 fw-bold">Your shopping cart is empty</h2>
+            <p class="text-muted mb-4">Looks like you haven't added any products yet.</p>
+            <div>
+                <a th:href="@{/shop}" class="btn btn-primary px-4">
+                    <i class="bi bi-grid me-1"></i>Explore Products
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(cart.items)}">
+            <div class="col-lg-8">
+                <div class="cart-item-card p-3 mb-3" th:each="item : ${cart.items}">
+                    <div class="row align-items-center g-3">
+                        <div class="col-auto">
+                            <img class="cart-item-thumb"
+                                 th:src="${item.productImage != null and !#strings.isEmpty(item.productImage) ? item.productImage : '/images/placeholder.svg'}"
+                                 th:alt="${item.productName}">
+                        </div>
+
+                        <div class="col">
+                            <h3 class="h6 fw-bold mb-1">
+                                <a th:href="@{/shop/products/{id}(id=${item.productId})}" class="text-dark"
+                                   th:text="${item.productName}">Product Name</a>
+                            </h3>
+                            <div class="small text-muted">
+                                Unit price:
+                                <strong th:text="'$' + ${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}">$0.00</strong>
+                                <span class="ms-2" th:if="${item.availableStock != null}"
+                                      th:text="'• Stock: ' + ${item.availableStock}">Stock</span>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-auto">
+                            <form th:action="@{/cart/update}" method="post" class="d-flex align-items-center gap-2 m-0">
+                                <input type="hidden" name="itemId" th:value="${item.id}">
+                                <div class="input-group input-group-sm qty-control-group">
+                                    <input type="number" name="quantity" class="form-control text-center"
+                                           th:value="${item.quantity}" min="1"
+                                           th:max="${item.availableStock != null and item.availableStock > 0 ? item.availableStock : 999}"
+                                           aria-label="Quantity">
+                                    <button type="submit" class="btn btn-outline-primary">Update</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="col-auto text-end">
+                            <div class="fw-bold text-primary fs-6 mb-1"
+                                 th:text="'$' + ${#numbers.formatDecimal(item.subtotal, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                            <form th:action="@{/cart/remove/{itemId}(itemId=${item.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-link text-danger btn-sm p-0 text-decoration-none">
+                                    <i class="bi bi-trash me-1"></i>Remove
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <form th:action="@{/cart/clear}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash3 me-1"></i>Clear Cart
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="cart-summary-card p-4">
+                    <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+                    <div class="d-flex justify-content-between mb-2 text-muted">
+                        <span>Total Items</span>
+                        <strong class="text-dark" th:text="${cart.totalItems}">0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-muted">
+                        <span>Shipping</span>
+                        <span class="text-success fw-semibold">Free</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <span class="fw-bold fs-5">Total</span>
+                        <span class="fw-bold fs-4 text-primary"
+                              th:text="'$' + ${#numbers.formatDecimal(cart.totalAmount, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                    </div>
+
+                    <a th:href="@{/checkout}" class="btn btn-primary btn-lg w-100 fw-semibold">
+                        <i class="bi bi-lock me-1"></i>Proceed to Checkout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/store-layout :: footer}"></footer>
+<th:block th:replace="~{fragments/store-layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('Order ' + ${order.orderNumber}, 'orders', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="h4 fw-bold mb-0" th:text="${order.orderNumber}">ORD-0001</h2>
+                <span class="status-badge"
+                      th:classappend="' status-' + ${#strings.toLowerCase(order.status.name())}"
+                      th:text="${order.status.name()}">PENDING</span>
+            </div>
+            <p class="text-muted small mb-0 mt-1">
+                Placed on
+                <span th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">-</span>
+                <span th:if="${order.updatedAt != null}"
+                      th:text="' • Last updated ' + ${#temporals.format(order.updatedAt, 'yyyy-MM-dd HH:mm')}"></span>
+            </p>
+        </div>
+        <a th:href="@{/admin/orders}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Orders
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <!-- Customer & Shipping Details -->
+        <div class="col-12 col-lg-7">
+            <div class="admin-table-card p-4 h-100">
+                <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Customer &amp; Shipping Info</h3>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <div class="small text-muted">Customer Name</div>
+                        <div class="fw-bold text-dark" th:text="${order.customerName ?: '-'}">-</div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="small text-muted">Customer Email</div>
+                        <div class="fw-semibold" th:text="${order.customerEmail ?: '-'}">-</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="small text-muted">Shipping Address</div>
+                        <div class="fw-medium" th:text="${order.shippingAddress ?: '-'}">-</div>
+                    </div>
+                    <div class="col-12" th:if="${order.note != null and !#strings.isEmpty(order.note)}">
+                        <div class="small text-muted">Order Note</div>
+                        <div class="p-2 rounded bg-light border small" th:text="${order.note}">Note</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Update Panel -->
+        <div class="col-12 col-lg-5">
+            <div class="admin-table-card p-4 h-100">
+                <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Fulfillment Status</h3>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted">Order Total</span>
+                    <span class="h4 fw-bold text-primary mb-0"
+                          th:text="'$' + ${#numbers.formatDecimal(order.totalAmount != null ? order.totalAmount : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                </div>
+
+                <form th:if="${order.status.name() != 'CANCELLED'}"
+                      th:action="@{/admin/orders/{id}/status(id=${order.id})}"
+                      method="post">
+                    <label for="orderStatusSelect" class="form-label small fw-semibold">Update Order Status</label>
+                    <div class="input-group">
+                        <select id="orderStatusSelect" name="status" class="form-select">
+                            <option th:each="st : ${orderStatuses}"
+                                    th:value="${st.name()}"
+                                    th:text="${st.name()}"
+                                    th:selected="${st == order.status}">STATUS</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2 me-1"></i>Save
+                        </button>
+                    </div>
+                    <div class="form-text mt-2">
+                        Moving an order to <code>CANCELLED</code> automatically restores item stock quantities.
+                    </div>
+                </form>
+
+                <div th:if="${order.status.name() == 'CANCELLED'}" class="alert alert-secondary small mb-0">
+                    <i class="bi bi-info-circle me-1"></i>This order is cancelled; its status is locked and stock has been restored.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Items Table -->
+    <div class="admin-table-card mb-4">
+        <div class="p-3 border-bottom">
+            <h3 class="h6 fw-bold mb-0"><i class="bi bi-box-seam me-2 text-primary"></i>Order Items</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Unit Price</th>
+                    <th>Quantity</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(order.items)}">
+                    <td colspan="4" class="text-center text-muted py-4">No items in this order.</td>
+                </tr>
+                <tr th:each="item : ${order.items}">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:src="${item.productImage != null and !#strings.isEmpty(item.productImage) ? item.productImage : '/images/placeholder.svg'}"
+                                 onerror="this.onerror=null;this.src='/images/placeholder.svg';"
+                                 class="table-thumb" alt="Product">
+                            <div>
+                                <div class="fw-semibold text-dark" th:text="${item.productName}">Product</div>
+                                <small class="text-muted" th:text="'Product #' + ${item.productId}">#1</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="'$' + ${#numbers.formatDecimal(item.unitPrice != null ? item.unitPrice : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td><span class="badge bg-light text-dark border" th:text="${item.quantity}">1</span></td>
+                    <td class="text-end fw-bold"
+                        th:text="'$' + ${#numbers.formatDecimal(item.subtotal != null ? item.subtotal : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Payments Section -->
+    <div class="admin-table-card">
+        <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h3 class="h6 fw-bold mb-0"><i class="bi bi-credit-card me-2 text-success"></i>Order Payments</h3>
+            <span class="small text-muted" th:text="${#lists.size(order.payments)} + ' payment record(s)'">0</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                <tr>
+                    <th>Payment ID</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Transaction Ref</th>
+                    <th>Paid At</th>
+                    <th class="text-end">Update Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(order.payments)}">
+                    <td colspan="7" class="text-center text-muted py-4">No payment records associated with this order.</td>
+                </tr>
+                <tr th:each="pay : ${order.payments}">
+                    <td class="fw-semibold" th:text="'#' + ${pay.id}">#1</td>
+                    <td><span class="badge bg-light text-dark border" th:text="${pay.paymentMethod.name()}">COD</span></td>
+                    <td class="fw-bold"
+                        th:text="'$' + ${#numbers.formatDecimal(pay.amount != null ? pay.amount : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="' status-' + ${#strings.toLowerCase(pay.status.name())}"
+                              th:text="${pay.status.name()}">PENDING</span>
+                    </td>
+                    <td class="small font-monospace" th:text="${pay.transactionRef ?: '-'}">-</td>
+                    <td class="small text-muted"
+                        th:text="${pay.paidAt != null ? #temporals.format(pay.paidAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                    <td class="text-end">
+                        <form th:action="@{/admin/payments/{id}/status(id=${pay.id})}"
+                              method="post"
+                              class="d-inline-flex align-items-center gap-1">
+                            <input type="hidden" name="redirectTo" value="order">
+                            <input type="hidden" name="orderId" th:value="${order.id}">
+                            <select name="status" class="form-select form-select-sm" style="width:auto;" aria-label="Payment status">
+                                <option th:each="ps : ${paymentStatuses}"
+                                        th:value="${ps.name()}"
+                                        th:text="${ps.name()}"
+                                        th:selected="${ps == pay.status}">PENDING</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline-success btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-3 border-top bg-light" th:if="${order.status.name() != 'CANCELLED'}">
+            <form th:action="@{/admin/payments}" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="orderId" th:value="${order.id}">
+                <input type="hidden" name="redirectTo" value="order">
+                <div class="col-12 col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Record Additional Payment</label>
+                    <select name="paymentMethod" class="form-select form-select-sm" required>
+                        <option th:each="pm : ${paymentMethods}" th:value="${pm.name()}" th:text="${pm.name()}">COD</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Amount (blank = order total)</label>
+                    <input type="number" name="amount" step="0.01" min="0.01" class="form-control form-control-sm"
+                           th:placeholder="${order.totalAmount}">
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold mb-1">Transaction Ref (optional)</label>
+                    <input type="text" name="transactionRef" class="form-control form-control-sm" placeholder="TXN-...">
+                </div>
+                <div class="col-12 col-md-2 d-grid">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i>Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

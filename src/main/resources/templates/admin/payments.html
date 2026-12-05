@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('Payments Management', 'payments', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Payments</h2>
+            <p class="text-muted small mb-0">Record order payments, verify transaction references, and update payment statuses.</p>
+        </div>
+    </div>
+
+    <!-- Record New Payment Card -->
+    <div class="admin-table-card p-3 p-md-4 mb-4">
+        <h3 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle me-2 text-primary"></i>Record Payment</h3>
+        <form th:action="@{/admin/payments}" th:object="${createPaymentRequest}" method="post" class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="orderId" class="form-label small fw-semibold">Target Order <span class="text-danger">*</span></label>
+                <select id="orderId" th:field="*{orderId}" class="form-select" required>
+                    <option value="">Select Order...</option>
+                    <option th:each="ord : ${orders}"
+                            th:if="${ord.status.name() != 'CANCELLED'}"
+                            th:value="${ord.id}"
+                            th:text="${ord.orderNumber + ' - ' + (ord.customerName ?: 'Customer') + ' ($' + #numbers.formatDecimal(ord.totalAmount, 1, 'COMMA', 2, 'POINT') + ')'}">Order</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <label for="paymentMethod" class="form-label small fw-semibold">Method <span class="text-danger">*</span></label>
+                <select id="paymentMethod" th:field="*{paymentMethod}" class="form-select" required>
+                    <option th:each="pm : ${paymentMethods}" th:value="${pm.name()}" th:text="${pm.name()}">COD</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <label for="amount" class="form-label small fw-semibold">Amount (USD)</label>
+                <input type="number" id="amount" th:field="*{amount}" step="0.01" min="0.01"
+                       class="form-control" placeholder="Auto (order total)">
+            </div>
+            <div class="col-12 col-md-2">
+                <label for="transactionRef" class="form-label small fw-semibold">Transaction Ref</label>
+                <input type="text" id="transactionRef" th:field="*{transactionRef}"
+                       class="form-control" placeholder="Optional ref">
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2-circle me-1"></i>Record
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="admin-table-card p-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-semibold text-muted me-1">Filter by Status:</span>
+            <a th:href="@{/admin/payments}"
+               class="btn btn-sm"
+               th:classappend="${selectedStatus == null} ? ' btn-dark' : ' btn-outline-secondary'">All</a>
+            <a th:each="ps : ${paymentStatuses}"
+               th:href="@{/admin/payments(status=${ps.name()})}"
+               class="btn btn-sm"
+               th:classappend="${selectedStatus == ps} ? ' btn-primary' : ' btn-outline-secondary'"
+               th:text="${ps.name()}">STATUS</a>
+        </div>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Order #</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Transaction Ref</th>
+                    <th>Paid At</th>
+                    <th class="text-end">Update Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(payments)}">
+                    <td colspan="8" class="text-center text-muted py-5">No payment records found.</td>
+                </tr>
+                <tr th:each="pay : ${payments}">
+                    <td class="text-muted fw-semibold" th:text="'#' + ${pay.id}">#1</td>
+                    <td>
+                        <a th:if="${pay.orderId != null}"
+                           th:href="@{/admin/orders/{id}(id=${pay.orderId})}"
+                           class="fw-bold text-primary"
+                           th:text="${pay.orderNumber}">ORD-0001</a>
+                        <span th:unless="${pay.orderId != null}" th:text="${pay.orderNumber ?: '-'}">-</span>
+                    </td>
+                    <td><span class="badge bg-light text-dark border" th:text="${pay.paymentMethod.name()}">COD</span></td>
+                    <td class="fw-bold"
+                        th:text="'$' + ${#numbers.formatDecimal(pay.amount != null ? pay.amount : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="' status-' + ${#strings.toLowerCase(pay.status.name())}"
+                              th:text="${pay.status.name()}">PENDING</span>
+                    </td>
+                    <td class="small font-monospace" th:text="${pay.transactionRef ?: '-'}">-</td>
+                    <td class="small text-muted"
+                        th:text="${pay.paidAt != null ? #temporals.format(pay.paidAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                    <td class="text-end">
+                        <form th:action="@{/admin/payments/{id}/status(id=${pay.id})}"
+                              method="post"
+                              class="d-inline-flex align-items-center gap-1">
+                            <input type="text" name="transactionRef" th:value="${pay.transactionRef}"
+                                   class="form-control form-control-sm" style="width: 130px;"
+                                   placeholder="Txn ref">
+                            <select name="status" class="form-select form-select-sm" style="width:auto;" aria-label="Payment status">
+                                <option th:each="ps : ${paymentStatuses}"
+                                        th:value="${ps.name()}"
+                                        th:text="${ps.name()}"
+                                        th:selected="${ps == pay.status}">PENDING</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline-success btn-sm">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('Orders Management', 'orders', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Orders</h2>
+            <p class="text-muted small mb-0">Track customer orders, inspect line items, and update fulfillment statuses.</p>
+        </div>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="admin-table-card p-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-semibold text-muted me-1">Filter by Status:</span>
+            <a th:href="@{/admin/orders}"
+               class="btn btn-sm"
+               th:classappend="${selectedStatus == null} ? ' btn-dark' : ' btn-outline-secondary'">All</a>
+            <a th:each="st : ${orderStatuses}"
+               th:href="@{/admin/orders(status=${st.name()})}"
+               class="btn btn-sm"
+               th:classappend="${selectedStatus == st} ? ' btn-primary' : ' btn-outline-secondary'"
+               th:text="${st.name()}">STATUS</a>
+        </div>
+    </div>
+
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="7" class="text-center text-muted py-5">No orders found.</td>
+                </tr>
+                <tr th:each="order : ${orders}">
+                    <td>
+                        <a th:href="@{/admin/orders/{id}(id=${order.id})}"
+                           class="fw-bold text-primary"
+                           th:text="${order.orderNumber}">ORD-0001</a>
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-dark" th:text="${order.customerName ?: 'Customer'}">Name</div>
+                        <small class="text-muted" th:text="${order.customerEmail ?: ''}">email</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border"
+                              th:text="${#lists.size(order.items)} + ' item(s)'">1 item(s)</span>
+                    </td>
+                    <td class="fw-bold"
+                        th:text="'$' + ${#numbers.formatDecimal(order.totalAmount != null ? order.totalAmount : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="' status-' + ${#strings.toLowerCase(order.status.name())}"
+                              th:text="${order.status.name()}">PENDING</span>
+                    </td>
+                    <td class="small text-muted"
+                        th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-2">
+                            <form th:if="${order.status.name() != 'CANCELLED'}"
+                                  th:action="@{/admin/orders/{id}/status(id=${order.id})}"
+                                  method="post"
+                                  class="d-inline-flex align-items-center gap-1">
+                                <input type="hidden" name="redirectTo" value="list">
+                                <select name="status" class="form-select form-select-sm" style="width:auto;" aria-label="Order status">
+                                    <option th:each="st : ${orderStatuses}"
+                                            th:value="${st.name()}"
+                                            th:text="${st.name()}"
+                                            th:selected="${st == order.status}">STATUS</option>
+                                </select>
+                                <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
+                            </form>
+                            <a th:href="@{/admin/orders/{id}(id=${order.id})}"
+                               class="btn btn-dark btn-sm">
+                                <i class="bi bi-eye me-1"></i>Details
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('Dashboard Overview', 'dashboard', ~{::#page-content}, ~{::#page-scripts})}">
+<body>
+<div id="page-content">
+    <!-- KPI Row 1: Core Commerce Metrics -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card kpi-success">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-label">Total Revenue</div>
+                        <div class="kpi-value mt-1"
+                             th:text="'$' + ${#numbers.formatDecimal(summary.totalRevenue != null ? summary.totalRevenue : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                        <div class="small text-muted mt-1">
+                            Paid:
+                            <span class="fw-semibold text-success"
+                                  th:text="'$' + ${#numbers.formatDecimal(summary.completedPaymentsTotal != null ? summary.completedPaymentsTotal : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-currency-dollar"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card kpi-warning">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-label">Orders</div>
+                        <div class="kpi-value mt-1" th:text="${summary.totalOrders}">0</div>
+                        <div class="small text-muted mt-1">
+                            Pending: <span class="fw-semibold text-warning" th:text="${summary.pendingOrders}">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-receipt-cutoff"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-label">Products &amp; Catalog</div>
+                        <div class="kpi-value mt-1" th:text="${summary.totalProducts}">0</div>
+                        <div class="small text-muted mt-1">
+                            <span class="fw-semibold text-primary" th:text="${summary.activeProducts}">0</span> active in
+                            <span class="fw-semibold" th:text="${summary.totalCategories}">0</span> categories
+                        </div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-box-seam"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card kpi-info">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-label">Customers &amp; Users</div>
+                        <div class="kpi-value mt-1" th:text="${summary.totalCustomers}">0</div>
+                        <div class="small text-muted mt-1">
+                            Registered Users: <span class="fw-semibold text-info" th:text="${summary.totalUsers}">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-people"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Row 2: Live Auctions & Quick Module Shortcuts -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card kpi-danger">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-label">Active Auctions</div>
+                        <div class="kpi-value mt-1" th:text="${summary.activeAuctions}">0</div>
+                        <div class="small text-muted mt-1">
+                            Scheduled: <span class="fw-semibold" th:text="${summary.scheduledAuctions}">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-hammer"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card kpi-warning">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="kpi-label">Pending Winner Claims</div>
+                        <div class="kpi-value mt-1" th:text="${summary.pendingWinnerClaims}">0</div>
+                        <div class="small text-muted mt-1">
+                            Ended Auctions: <span class="fw-semibold" th:text="${summary.endedAuctions}">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-icon"><i class="bi bi-trophy"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <div class="kpi-card d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="kpi-label">Quick Actions</div>
+                    <span class="badge bg-light text-secondary border">12 Modules Active</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/admin/products/new}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>New Product
+                    </a>
+                    <a th:href="@{/admin/auctions/new}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-hammer me-1"></i>New Auction
+                    </a>
+                    <a th:href="@{/admin/orders}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-receipt me-1"></i>Manage Orders
+                    </a>
+                    <a th:href="@{/admin/winners}" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-trophy me-1"></i>Auction Winners
+                    </a>
+                    <a th:href="@{/admin/api-management}" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-braces me-1"></i>API Explorer
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-8">
+            <div class="chart-card p-3 p-md-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="h6 fw-bold mb-0">7-Day Revenue Trend</h2>
+                        <small class="text-muted">Daily non-cancelled order revenue (USD)</small>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary">Last 7 Days</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="chart-card p-3 p-md-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h2 class="h6 fw-bold mb-0">Orders by Status</h2>
+                        <small class="text-muted">Order fulfillment distribution</small>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="orderStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tables Row: Recent Orders & Low Stock Alerts -->
+    <div class="row g-3">
+        <div class="col-12 col-xl-7">
+            <div class="admin-table-card h-100">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Orders</h2>
+                    <a th:href="@{/admin/orders}" class="btn btn-link btn-sm text-decoration-none">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle">
+                        <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(summary.recentOrders)}">
+                            <td colspan="5" class="text-center text-muted py-4">No orders found yet.</td>
+                        </tr>
+                        <tr th:each="order : ${summary.recentOrders}">
+                            <td>
+                                <a th:href="@{/admin/orders/{id}(id=${order.id})}"
+                                   class="fw-semibold text-primary"
+                                   th:text="${order.orderNumber}">ORD-0001</a>
+                            </td>
+                            <td>
+                                <div class="fw-medium" th:text="${order.customerName}">Customer</div>
+                                <small class="text-muted" th:text="${order.customerEmail}">email@example.com</small>
+                            </td>
+                            <td class="fw-bold"
+                                th:text="'$' + ${#numbers.formatDecimal(order.totalAmount != null ? order.totalAmount : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="' status-' + ${#strings.toLowerCase(order.status.name())}"
+                                      th:text="${order.status.name()}">PENDING</span>
+                            </td>
+                            <td class="small text-muted"
+                                th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-5">
+            <div class="admin-table-card h-100">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-exclamation-diamond me-2 text-warning"></i>Low Stock Alerts</h2>
+                    <a th:href="@{/admin/products}" class="btn btn-link btn-sm text-decoration-none">Manage Stock</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle">
+                        <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(summary.lowStockProducts)}">
+                            <td colspan="4" class="text-center text-muted py-4">All active products are sufficiently stocked.</td>
+                        </tr>
+                        <tr th:each="prod : ${summary.lowStockProducts}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img th:src="${prod.image != null and !#strings.isEmpty(prod.image) ? prod.image : '/images/placeholder.svg'}"
+                                         onerror="this.onerror=null;this.src='/images/placeholder.svg';"
+                                         class="table-thumb" alt="Product">
+                                    <a th:href="@{/admin/products/{id}/edit(id=${prod.id})}"
+                                       class="fw-semibold text-dark"
+                                       th:text="${prod.name}">Product</a>
+                                </div>
+                            </td>
+                            <td class="small text-muted" th:text="${prod.categoryName ?: '-'}">Category</td>
+                            <td class="fw-semibold"
+                                th:text="'$' + ${#numbers.formatDecimal(prod.price != null ? prod.price : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${prod.quantity != null and prod.quantity <= 3} ? ' bg-danger' : ' bg-warning text-dark'"
+                                      th:text="${prod.quantity} + ' left'">0 left</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block id="page-scripts">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        window.DASHBOARD_DATA = {
+            revenueLabels: /*[[${summary.revenueLabels}]]*/ [],
+            revenueValues: /*[[${summary.revenueValues}]]*/ [],
+            statusLabels: /*[[${summary.statusLabels}]]*/ [],
+            statusCounts: /*[[${summary.statusCounts}]]*/ []
+        };
+    </script>
+    <script th:src="@{/js/admin-charts.js}"></script>
+</th:block>
+</body>
+</html>

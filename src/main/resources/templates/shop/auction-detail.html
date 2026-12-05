@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/store-layout :: head(${auction.title})}"></head>
+<body class="storefront-body">
+<nav th:replace="~{fragments/store-layout :: navbar}"></nav>
+<div th:replace="~{fragments/store-layout :: alerts}"></div>
+
+<main class="storefront-main py-4" th:attr="data-auction-detail-id=${auction.id}">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/auctions}">Live Auctions</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${auction.title}">Auction</li>
+            </ol>
+        </nav>
+
+        <!-- Winner / Closed Banner (updated live by auction-realtime.js) -->
+        <div id="winner-banner" class="winner-banner mb-4"
+             th:classappend="${auction.winnerName == null and auction.status.name() != 'ENDED' and auction.status.name() != 'CANCELLED'} ? 'd-none'">
+            <div th:if="${auction.winnerName != null}" class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    <strong class="d-block"><i class="bi bi-trophy-fill me-1"></i>Auction Closed — Winner Awarded!</strong>
+                    <span>
+                        Winner: <strong id="winner-name" th:text="${auction.winnerName}">Winner</strong>
+                        with a winning bid of
+                        <strong id="winner-price"
+                                th:text="'$' + ${#numbers.formatDecimal(auction.currentPrice, 1, 'COMMA', 2, 'POINT')}">$0.00</strong>
+                    </span>
+                </div>
+                <a sec:authorize="isAuthenticated()" th:href="@{/my-wins}" class="btn btn-success btn-sm fw-semibold">
+                    <i class="bi bi-trophy me-1"></i>Go to My Wins
+                </a>
+            </div>
+            <div th:if="${auction.winnerName == null and auction.status.name() == 'ENDED'}">
+                <strong>Auction Ended</strong> — No qualifying winning bid met the requirements.
+            </div>
+            <div th:if="${auction.winnerName == null and auction.status.name() == 'CANCELLED'}">
+                <strong>Auction Cancelled</strong> — This auction has been cancelled.
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Product Showcase & Description -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <div class="product-detail-img-box mb-3" style="min-height: 300px;">
+                        <img th:src="${auction.productImage != null and !#strings.isEmpty(auction.productImage) ? auction.productImage : '/images/placeholder.svg'}"
+                             th:alt="${auction.productName ?: auction.title}">
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary-subtle text-primary">Featured Auction Item</span>
+                        <a th:if="${auction.productId != null}"
+                           th:href="@{/shop/products/{id}(id=${auction.productId})}"
+                           class="small fw-semibold">
+                            View Product Listing <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        </a>
+                    </div>
+
+                    <h2 class="h5 fw-bold mb-2" th:text="${auction.productName}">Product Name</h2>
+                    <p class="text-muted small mb-3"
+                       th:text="${auction.productDescription ?: 'Exclusive live auction listing.'}">
+                        Description
+                    </p>
+
+                    <div class="border-top pt-3 small text-muted vstack gap-1">
+                        <div class="d-flex justify-content-between">
+                            <span>Starting Price</span>
+                            <strong class="text-dark"
+                                    th:text="'$' + ${#numbers.formatDecimal(auction.startingPrice, 1, 'COMMA', 2, 'POINT')}">$0.00</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Minimum Increment</span>
+                            <strong class="text-dark"
+                                    th:text="'$' + ${#numbers.formatDecimal(auction.minIncrement, 1, 'COMMA', 2, 'POINT')}">$0.00</strong>
+                        </div>
+                        <div class="d-flex justify-content-between" th:if="${auction.reservePrice != null}">
+                            <span>Reserve Price</span>
+                            <strong class="text-dark"
+                                    th:text="'$' + ${#numbers.formatDecimal(auction.reservePrice, 1, 'COMMA', 2, 'POINT')}">$0.00</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Starts</span>
+                            <span th:text="${auction.startTime != null ? #temporals.format(auction.startTime, 'MMM dd, yyyy HH:mm') : '-'}">-</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Ends</span>
+                            <span th:text="${auction.endTime != null ? #temporals.format(auction.endTime, 'MMM dd, yyyy HH:mm') : '-'}">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Live Bidding Room & History -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+                                <span id="auction-status-badge" class="status-badge"
+                                      th:classappend="'status-' + ${#strings.toLowerCase(auction.status.name())}"
+                                      th:text="${auction.status}">ACTIVE</span>
+                                <span id="ws-connection-status" class="badge bg-secondary-subtle text-secondary">
+                                    Connecting...
+                                </span>
+                            </div>
+                            <h1 class="h3 fw-bold mb-0" th:text="${auction.title}">Auction Title</h1>
+                        </div>
+
+                        <div class="countdown-box"
+                             th:attr="data-end-time=${auction.endTime}, data-start-time=${auction.startTime}, data-status=${auction.status}">--:--:--</div>
+                    </div>
+
+                    <!-- Live Price Panel -->
+                    <div class="auction-price-panel mb-4">
+                        <div class="row align-items-center g-3">
+                            <div class="col-sm-6">
+                                <div class="small text-muted fw-semibold text-uppercase">Current Highest Bid</div>
+                                <div id="current-price" class="auction-current-price"
+                                     th:text="'$' + ${#numbers.formatDecimal(auction.currentPrice, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                            </div>
+                            <div class="col-sm-6 text-sm-end">
+                                <div class="small text-muted">
+                                    Next Minimum Bid:
+                                    <span id="next-min-bid" class="fw-bold text-dark"
+                                          th:text="'$' + ${#numbers.formatDecimal(auction.nextMinBid, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                                </div>
+                                <div class="small text-muted mt-1">
+                                    Total Bids Placed:
+                                    <span id="total-bids" class="fw-bold text-dark" th:text="${auction.totalBids}">0</span>
+                                </div>
+                                <div class="small text-muted mt-1" th:if="${auction.highestBidderName != null}">
+                                    Current Leader: <strong th:text="${auction.highestBidderName}">Bidder</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bid Form (Authenticated Users) -->
+                    <div sec:authorize="isAuthenticated()">
+                        <form id="place-bid-form"
+                              th:action="@{/auctions/{id}/bid(id=${auction.id})}"
+                              method="post"
+                              th:attr="data-auction-id=${auction.id}">
+                            <label for="bid-amount-input" class="form-label fw-semibold small">
+                                Your Bid Amount (USD)
+                            </label>
+                            <div class="row g-2 align-items-stretch">
+                                <div class="col-sm-7">
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text">$</span>
+                                        <input id="bid-amount-input" name="amount" type="number" step="0.01"
+                                               class="form-control fw-bold"
+                                               th:min="${auction.nextMinBid}"
+                                               th:value="${auction.nextMinBid}"
+                                               th:placeholder="'Min $' + ${#numbers.formatDecimal(auction.nextMinBid, 1, 'COMMA', 2, 'POINT')}"
+                                               th:disabled="${auction.status.name() != 'ACTIVE'}"
+                                               required>
+                                    </div>
+                                </div>
+                                <div class="col-sm-5">
+                                    <button id="place-bid-btn" type="submit"
+                                            class="btn btn-primary btn-lg w-100 h-100 fw-semibold"
+                                            th:disabled="${auction.status.name() != 'ACTIVE'}">
+                                        <i class="bi bi-hammer me-1"></i>
+                                        <span th:text="${(auction.status.name() == 'ACTIVE' or auction.status.name() == 'SCHEDULED') ? 'Place Bid' : (auction.status.name() == 'CANCELLED' ? 'Auction Cancelled' : 'Auction Ended')}">
+                                            Place Bid
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="bid-feedback" class="mt-2"></div>
+                        </form>
+                    </div>
+
+                    <!-- Login Prompt (Unauthenticated Visitors) -->
+                    <div sec:authorize="!isAuthenticated()"
+                         class="alert alert-light border d-flex justify-content-between align-items-center flex-wrap gap-2 mb-0">
+                        <div class="small">
+                            <i class="bi bi-lock text-primary me-1"></i>
+                            Sign in with a customer account to place live bids on this auction.
+                        </div>
+                        <a th:href="@{/login}" class="btn btn-primary btn-sm fw-semibold">
+                            Sign In to Bid
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Real-Time Bid History Table -->
+                <div class="admin-table-card overflow-hidden">
+                    <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h2 class="h6 fw-bold mb-0">
+                            <i class="bi bi-clock-history text-primary me-1"></i>Live Bid History
+                        </h2>
+                        <span class="small text-muted">Updates automatically</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-modern align-middle">
+                            <thead>
+                            <tr>
+                                <th>Bidder</th>
+                                <th>Bid Amount</th>
+                                <th>Time</th>
+                            </tr>
+                            </thead>
+                            <tbody id="bid-history-tbody">
+                            <tr id="empty-bids-row" th:if="${#lists.isEmpty(bids)}">
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    No bids placed yet. Be the first to place a bid!
+                                </td>
+                            </tr>
+                            <tr th:each="bid : ${bids}">
+                                <td>
+                                    <span class="fw-semibold" th:text="${bid.bidderName}">Bidder</span>
+                                </td>
+                                <td class="fw-bold text-success"
+                                    th:text="'$' + ${#numbers.formatDecimal(bid.amount, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                                <td class="text-muted small"
+                                    th:text="${bid.bidTime != null ? #temporals.format(bid.bidTime, 'MMM dd, HH:mm:ss') : '-'}">
+                                    Time
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="bid-toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+</main>
+
+<footer th:replace="~{fragments/store-layout :: footer}"></footer>
+<th:block th:replace="~{fragments/store-layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    window.AUCTION_CONFIG = {
+        auctionId: /*[[${auction.id}]]*/ null,
+        currency: 'USD'
+    };
+</script>
+<th:block th:replace="~{fragments/store-layout :: auctionScripts}"></th:block>
+</body>
+</html>

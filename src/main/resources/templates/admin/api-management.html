@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('REST API Management', 'api-management', ~{::#page-content}, ~{::#page-scripts})}">
+<body>
+<div id="page-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Module 9: REST API Management &amp; Live Explorer</h2>
+            <p class="text-muted small mb-0">Authenticate with JWT, test REST endpoints interactively, open Swagger UI, or download the Postman collection.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:href="@{/swagger-ui.html}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary">
+                <i class="bi bi-file-code me-1"></i>Open Swagger UI
+            </a>
+            <a th:href="@{/v3/api-docs}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary">
+                <i class="bi bi-filetype-json me-1"></i>OpenAPI JSON
+            </a>
+            <a th:href="@{/admin/api-management/postman}" class="btn btn-dark">
+                <i class="bi bi-download me-1"></i>Download Postman Collection
+            </a>
+        </div>
+    </div>
+
+    <!-- JWT Authentication Panel -->
+    <div class="admin-table-card p-3 p-md-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h3 class="h6 fw-bold mb-0"><i class="bi bi-key-fill me-2 text-primary"></i>JWT Bearer Authentication</h3>
+                <small class="text-muted">Seeded accounts: <code>admin / admin123</code> (Admin) or <code>customer1 / customer123</code> (Customer)</small>
+            </div>
+            <span id="api-token-status" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">No Token</span>
+        </div>
+
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-lg-5">
+                <form id="api-login-form" class="row g-2 align-items-end">
+                    <div class="col-12 col-sm-4">
+                        <label for="api-login-username" class="form-label small fw-semibold mb-1">Username</label>
+                        <input type="text" id="api-login-username" class="form-control form-control-sm" value="admin" placeholder="admin">
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <label for="api-login-password" class="form-label small fw-semibold mb-1">Password</label>
+                        <input type="password" id="api-login-password" class="form-control form-control-sm" value="admin123" placeholder="admin123">
+                    </div>
+                    <div class="col-12 col-sm-4 d-grid">
+                        <button type="submit" id="api-login-btn" class="btn btn-primary btn-sm">Get JWT Token</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-12 col-lg-7">
+                <label for="api-token-input" class="form-label small fw-semibold mb-1">Current Bearer JWT Token (stored in sessionStorage)</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" id="api-token-input" class="form-control font-monospace"
+                           placeholder="Acquire via Quick Login or paste Bearer JWT here...">
+                    <button type="button" id="api-clear-token-btn" class="btn btn-outline-danger">Clear Token</button>
+                </div>
+            </div>
+        </div>
+        <div id="api-auth-feedback" class="alert d-none mt-2 mb-0" role="alert"></div>
+    </div>
+
+    <!-- Presets + Request Builder + Response Viewer -->
+    <div class="row g-4">
+        <div class="col-12 col-lg-4">
+            <div class="admin-table-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h3 class="h6 fw-bold mb-0"><i class="bi bi-lightning-charge-fill me-1 text-warning"></i>Endpoint Presets</h3>
+                    <span class="badge bg-light text-muted border">Click to load</span>
+                </div>
+                <div id="api-preset-list" style="max-height: 600px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="admin-table-card p-3 p-md-4 mb-4">
+                <h3 class="h6 fw-bold mb-3"><i class="bi bi-send-fill me-2 text-primary"></i>Request Builder</h3>
+                <form id="api-request-form">
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-sm-3">
+                            <select id="api-method-select" class="form-select fw-bold" aria-label="HTTP method">
+                                <option value="GET" selected>GET</option>
+                                <option value="POST">POST</option>
+                                <option value="PUT">PUT</option>
+                                <option value="DELETE">DELETE</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-7">
+                            <input type="text" id="api-url-input" class="form-control font-monospace"
+                                   value="/api/products" placeholder="/api/products">
+                        </div>
+                        <div class="col-12 col-sm-2 d-grid">
+                            <button type="submit" id="api-send-btn" class="btn btn-primary">Send</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-0">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="api-body-input" class="form-label small fw-semibold mb-0">JSON Request Body (for POST / PUT)</label>
+                            <button type="button" id="api-format-body-btn" class="btn btn-outline-secondary btn-sm py-0 px-2">
+                                Format JSON
+                            </button>
+                        </div>
+                        <textarea id="api-body-input" rows="7" class="form-control font-monospace small"
+                                  placeholder='{"key": "value"}'></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <div class="admin-table-card p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <h3 class="h6 fw-bold mb-0"><i class="bi bi-terminal me-2 text-success"></i>Response Viewer</h3>
+                        <span id="api-response-status" class="badge bg-secondary">Ready</span>
+                        <span id="api-response-time" class="badge bg-light text-dark border d-none">0 ms</span>
+                    </div>
+                    <button type="button" id="api-copy-response-btn" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-clipboard me-1"></i>Copy JSON
+                    </button>
+                </div>
+                <pre id="api-response-body" class="api-response-pre">// Click an endpoint preset or send a request to inspect the JSON response...</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block id="page-scripts">
+    <script th:src="@{/js/api-explorer.js}"></script>
+</th:block>
+</body>
+</html>

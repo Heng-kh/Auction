@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout(${isEdit} ? 'Edit Auction' : 'New Auction', 'auctions', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1" th:text="${isEdit} ? 'Edit Auction' : 'Create Product Auction'">Auction Form</h2>
+            <p class="text-muted small mb-0">Configure auction lot, reserve threshold, minimum increment, and schedule window.</p>
+        </div>
+        <a th:href="@{/admin/auctions}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Auctions
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="admin-table-card p-4">
+                <div th:if="${isEdit and auction != null and auction.totalBids > 0}"
+                     class="alert alert-warning small d-flex align-items-center gap-2 mb-3">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>This auction already has <strong th:text="${auction.totalBids}">0</strong> bid(s). Product and Starting Price cannot be modified once bidding begins.</span>
+                </div>
+
+                <form th:action="${isEdit} ? @{/admin/auctions/{id}(id=${auctionId})} : @{/admin/auctions}"
+                      th:object="${auctionRequest}"
+                      method="post">
+
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-semibold">Auction Title <span class="text-danger">*</span></label>
+                        <input type="text" id="title" th:field="*{title}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('title')} ? ' is-invalid'"
+                               placeholder="e.g. Flash Auction: iPhone 16 Pro Max" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Invalid title</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="productId" class="form-label fw-semibold">Product <span class="text-danger">*</span></label>
+                        <select id="productId" th:field="*{productId}"
+                                class="form-select"
+                                th:classappend="${#fields.hasErrors('productId')} ? ' is-invalid'" required>
+                            <option value="">Select Product...</option>
+                            <option th:each="prod : ${products}"
+                                    th:value="${prod.id}"
+                                    th:text="${prod.name + ' ($' + #numbers.formatDecimal(prod.price, 1, 'COMMA', 2, 'POINT') + ')'}">Product</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('productId')}" th:errors="*{productId}">Required</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-4">
+                            <label for="startingPrice" class="form-label fw-semibold">Starting Price <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" id="startingPrice" th:field="*{startingPrice}" step="0.01" min="0.01"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('startingPrice')} ? ' is-invalid'" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('startingPrice')}" th:errors="*{startingPrice}">Required</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="reservePrice" class="form-label fw-semibold">Reserve Price (Optional)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" id="reservePrice" th:field="*{reservePrice}" step="0.01" min="0.01"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('reservePrice')} ? ' is-invalid'"
+                                       placeholder="Optional">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('reservePrice')}" th:errors="*{reservePrice}">Invalid</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="minIncrement" class="form-label fw-semibold">Min Bid Increment <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" id="minIncrement" th:field="*{minIncrement}" step="0.01" min="0.01"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('minIncrement')} ? ' is-invalid'" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('minIncrement')}" th:errors="*{minIncrement}">Required</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-md-6">
+                            <label for="startTime" class="form-label fw-semibold">Start Time <span class="text-danger">*</span></label>
+                            <input type="datetime-local" id="startTime" th:field="*{startTime}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('startTime')} ? ' is-invalid'" required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}">Required</div>
+                            <div class="form-text">Starts immediately as ACTIVE if start time is now or earlier.</div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="endTime" class="form-label fw-semibold">End Time <span class="text-danger">*</span></label>
+                            <input type="datetime-local" id="endTime" th:field="*{endTime}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('endTime')} ? ' is-invalid'" required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('endTime')}" th:errors="*{endTime}">Required</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a th:href="@{/admin/auctions}" class="btn btn-light border">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i>
+                            <span th:text="${isEdit} ? 'Update Auction' : 'Create Auction'">Save</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

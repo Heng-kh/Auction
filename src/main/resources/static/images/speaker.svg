@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Wireless Smart Speaker">
+  <defs>
+    <linearGradient id="bg-speaker" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="body-speaker" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="45%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" rx="20" fill="url(#bg-speaker)"/>
+  <ellipse cx="200" cy="260" rx="76" ry="12" fill="#0f172a" opacity="0.16"/>
+  <!-- Sound waves -->
+  <path d="M110 132 Q95 160 110 188" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+  <path d="M92 116 Q70 160 92 204" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
+  <path d="M290 132 Q305 160 290 188" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+  <path d="M308 116 Q330 160 308 204" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
+  <!-- Speaker cylinder -->
+  <rect x="142" y="64" width="116" height="190" rx="24" fill="url(#body-speaker)" stroke="#334155" stroke-width="2"/>
+  <!-- Top control plate -->
+  <ellipse cx="200" cy="70" rx="54" ry="16" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+  <!-- Glowing status ring -->
+  <ellipse cx="200" cy="70" rx="34" ry="9" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+  <!-- Acoustic grille texture lines -->
+  <g stroke="#64748b" stroke-width="1.5" opacity="0.45">
+    <line x1="154" y1="106" x2="246" y2="106"/>
+    <line x1="152" y1="120" x2="248" y2="120"/>
+    <line x1="152" y1="134" x2="248" y2="134"/>
+    <line x1="152" y1="148" x2="248" y2="148"/>
+    <line x1="152" y1="162" x2="248" y2="162"/>
+    <line x1="152" y1="176" x2="248" y2="176"/>
+    <line x1="152" y1="190" x2="248" y2="190"/>
+    <line x1="152" y1="204" x2="248" y2="204"/>
+    <line x1="154" y1="218" x2="246" y2="218"/>
+  </g>
+  <!-- Center acoustic badge -->
+  <circle cx="200" cy="162" r="14" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="200" cy="162" r="5" fill="#f59e0b"/>
+</svg>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('Auction Winners', 'winners', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Module 12: Auction Winners</h2>
+            <p class="text-muted small mb-0">Convert winning bids into checkout orders or forfeit unclaimed wins.</p>
+        </div>
+        <a th:href="@{/admin/auctions}" class="btn btn-outline-primary">
+            <i class="bi bi-hammer me-1"></i>View Auctions
+        </a>
+    </div>
+
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Auction &amp; Product</th>
+                    <th>Winner</th>
+                    <th>Winning Bid</th>
+                    <th>Status</th>
+                    <th>Order</th>
+                    <th>Awarded At</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(winners)}">
+                    <td colspan="8" class="text-center text-muted py-5">No auction winners recorded yet.</td>
+                </tr>
+                <tr th:each="win : ${winners}">
+                    <td class="text-muted fw-semibold" th:text="'#' + ${win.id}">#1</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:src="${win.productImage != null and !#strings.isEmpty(win.productImage) ? win.productImage : '/images/placeholder.svg'}"
+                                 onerror="this.onerror=null;this.src='/images/placeholder.svg';"
+                                 class="table-thumb" alt="Product">
+                            <div>
+                                <div class="fw-bold text-dark" th:text="${win.auctionTitle}">Auction</div>
+                                <small class="text-muted" th:text="${win.productName}">Product</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-dark" th:text="${win.winnerName}">Winner</div>
+                        <small class="text-muted" th:text="${win.winnerEmail ?: ''}">email</small>
+                    </td>
+                    <td class="fw-bold text-primary"
+                        th:text="'$' + ${#numbers.formatDecimal(win.winningAmount != null ? win.winningAmount : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="' status-' + ${#strings.toLowerCase(win.status.name())}"
+                              th:text="${win.status.name()}">PENDING_PAYMENT</span>
+                    </td>
+                    <td>
+                        <a th:if="${win.orderId != null}"
+                           th:href="@{/admin/orders/{id}(id=${win.orderId})}"
+                           class="fw-semibold text-success"
+                           th:text="${win.orderNumber}">ORD-0001</a>
+                        <span th:unless="${win.orderId != null}" class="text-muted small">-</span>
+                    </td>
+                    <td class="small text-muted"
+                        th:text="${win.awardedAt != null ? #temporals.format(win.awardedAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+                    <td class="text-end">
+                        <div th:if="${win.status.name() == 'PENDING_PAYMENT'}" class="d-inline-flex flex-wrap justify-content-end gap-1">
+                            <form th:action="@{/admin/winners/{id}/create-order(id=${win.id})}"
+                                  method="post"
+                                  class="d-inline-flex align-items-center gap-1">
+                                <select name="paymentMethod" class="form-select form-select-sm" style="width:auto;" aria-label="Payment method">
+                                    <option th:each="pm : ${paymentMethods}" th:value="${pm.name()}" th:text="${pm.name()}">COD</option>
+                                </select>
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-bag-check me-1"></i>Create Order
+                                </button>
+                            </form>
+                            <form th:action="@{/admin/winners/{id}/forfeit(id=${win.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Mark this auction win as FORFEITED?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    Forfeit
+                                </button>
+                            </form>
+                        </div>
+                        <span th:unless="${win.status.name() == 'PENDING_PAYMENT'}" class="text-muted small">
+                            Completed
+                        </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

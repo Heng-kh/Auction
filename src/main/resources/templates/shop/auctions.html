@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/store-layout :: head('Live Auctions')}"></head>
+<body class="storefront-body">
+<nav th:replace="~{fragments/store-layout :: navbar}"></nav>
+<div th:replace="~{fragments/store-layout :: alerts}"></div>
+
+<main class="storefront-main py-4" data-auctions-list="true">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="live-badge">
+                        <span class="live-dot"></span>Real-Time STOMP
+                    </span>
+                    <span id="ws-connection-status" class="badge bg-secondary-subtle text-secondary">Connecting...</span>
+                </div>
+                <h1 class="h2 fw-bold mb-1">Live &amp; Upcoming Auctions</h1>
+                <p class="text-muted small mb-0">
+                    Watch bids update instantaneously across all connected browsers via SockJS + STOMP
+                </p>
+            </div>
+            <div sec:authorize="isAuthenticated()">
+                <a th:href="@{/my-wins}" class="btn btn-outline-success btn-sm fw-semibold">
+                    <i class="bi bi-trophy me-1"></i>View My Wins
+                </a>
+            </div>
+        </div>
+
+        <!-- Status Filter Pills -->
+        <div class="category-pills-wrapper mb-4">
+            <a th:href="@{/auctions}" class="category-pill"
+               th:classappend="${selectedStatus == 'ALL'} ? 'active'">
+                All <span class="badge rounded-pill bg-light text-dark ms-1" th:text="${allAuctionsCount}">0</span>
+            </a>
+            <a th:href="@{/auctions(status='ACTIVE')}" class="category-pill"
+               th:classappend="${selectedStatus == 'ACTIVE'} ? 'active'">
+                Live Now <span class="badge rounded-pill bg-light text-dark ms-1" th:text="${activeCount}">0</span>
+            </a>
+            <a th:href="@{/auctions(status='SCHEDULED')}" class="category-pill"
+               th:classappend="${selectedStatus == 'SCHEDULED'} ? 'active'">
+                Scheduled <span class="badge rounded-pill bg-light text-dark ms-1" th:text="${scheduledCount}">0</span>
+            </a>
+            <a th:href="@{/auctions(status='ENDED')}" class="category-pill"
+               th:classappend="${selectedStatus == 'ENDED'} ? 'active'">
+                Recently Ended <span class="badge rounded-pill bg-light text-dark ms-1" th:text="${endedCount}">0</span>
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(auctions)}" class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <div class="fs-1 text-muted mb-2"><i class="bi bi-broadcast"></i></div>
+            <h2 class="h5 fw-bold">No auctions in this view</h2>
+            <p class="text-muted mb-3">Check back soon for new flash auctions or view all auctions.</p>
+            <div>
+                <a th:href="@{/auctions}" class="btn btn-primary">Show All Auctions</a>
+            </div>
+        </div>
+
+        <div class="row g-4" th:if="${!#lists.isEmpty(auctions)}">
+            <div class="col-md-6 col-lg-4" th:each="auction : ${auctions}">
+                <div class="auction-card" th:attr="data-auction-card-id=${auction.id}">
+                    <div class="product-img-wrap">
+                        <img th:src="${auction.productImage != null and !#strings.isEmpty(auction.productImage) ? auction.productImage : '/images/placeholder.svg'}"
+                             th:alt="${auction.productName ?: auction.title}">
+                        <span class="position-absolute top-0 start-0 m-2 status-badge auction-card-status"
+                              data-field="status"
+                              th:classappend="'status-' + ${#strings.toLowerCase(auction.status.name())}"
+                              th:text="${auction.status}">ACTIVE</span>
+                        <span th:if="${auction.status.name() == 'ACTIVE'}"
+                              class="position-absolute top-0 end-0 m-2 live-badge">
+                            <span class="live-dot"></span>Live
+                        </span>
+                    </div>
+
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="small text-primary fw-semibold mb-1" th:text="${auction.productName}">Product</div>
+                        <h2 class="h5 fw-bold mb-2">
+                            <a th:href="@{/auctions/{id}(id=${auction.id})}" class="text-dark"
+                               th:text="${auction.title}">Auction Title</a>
+                        </h2>
+
+                        <div class="mb-3">
+                            <div class="countdown-box w-100 justify-content-center"
+                                 th:attr="data-end-time=${auction.endTime}, data-start-time=${auction.startTime}, data-status=${auction.status}">--:--:--</div>
+                        </div>
+
+                        <div class="row g-2 p-3 bg-light rounded-3 mb-3">
+                            <div class="col-6">
+                                <div class="small text-muted">Current Price</div>
+                                <div class="fs-4 fw-bold text-primary auction-card-price" data-field="currentPrice"
+                                     th:text="'$' + ${#numbers.formatDecimal(auction.currentPrice, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <div class="small text-muted">Next Min Bid</div>
+                                <div class="fw-bold auction-card-next-bid" data-field="nextMinBid"
+                                     th:text="'$' + ${#numbers.formatDecimal(auction.nextMinBid, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                                <div class="small text-muted mt-1">
+                                    Bids: <strong class="auction-card-bids" data-field="totalBids"
+                                                  th:text="${auction.totalBids}">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="small text-muted mb-2" th:if="${auction.highestBidderName != null}">
+                            Leading bidder: <strong th:text="${auction.highestBidderName}">Bidder</strong>
+                        </div>
+
+                        <div class="alert alert-success py-2 px-3 small fw-semibold mb-3 auction-card-winner"
+                             data-field="winnerName"
+                             th:classappend="${auction.winnerName == null} ? 'd-none'"
+                             th:text="${auction.winnerName != null ? 'Winner: ' + auction.winnerName : ''}"></div>
+
+                        <div class="mt-auto">
+                            <a th:href="@{/auctions/{id}(id=${auction.id})}"
+                               class="btn w-100 fw-semibold"
+                               th:classappend="${auction.status.name() == 'ACTIVE'} ? 'btn-primary' : 'btn-outline-secondary'">
+                                <span th:if="${auction.status.name() == 'ACTIVE'}">
+                                    <i class="bi bi-hammer me-1"></i>Enter Live Bidding Room
+                                </span>
+                                <span th:if="${auction.status.name() != 'ACTIVE'}">
+                                    <i class="bi bi-eye me-1"></i>View Auction Details
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="bid-toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+</main>
+
+<footer th:replace="~{fragments/store-layout :: footer}"></footer>
+<th:block th:replace="~{fragments/store-layout :: scripts}"></th:block>
+<th:block th:replace="~{fragments/store-layout :: auctionScripts}"></th:block>
+</body>
+</html>

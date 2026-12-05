@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('Shopping Carts Inspection', 'carts', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Customer Shopping Carts</h2>
+            <p class="text-muted small mb-0">Inspect active customer carts, line items, and stock availability.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/carts(nonEmptyOnly=false)}"
+               class="btn btn-sm"
+               th:classappend="${!nonEmptyOnly} ? ' btn-dark' : ' btn-outline-secondary'">
+                All Carts (<span th:text="${totalCarts}">0</span>)
+            </a>
+            <a th:href="@{/admin/carts(nonEmptyOnly=true)}"
+               class="btn btn-sm"
+               th:classappend="${nonEmptyOnly} ? ' btn-primary' : ' btn-outline-primary'">
+                With Items (<span th:text="${activeCartsCount}">0</span>)
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary KPI Strip -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Carts</div>
+                <div class="kpi-value mt-1" th:text="${totalCarts}">0</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="kpi-card kpi-info">
+                <div class="kpi-label">Carts With Items</div>
+                <div class="kpi-value mt-1" th:text="${activeCartsCount}">0</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="kpi-card kpi-warning">
+                <div class="kpi-label">Total Queued Items</div>
+                <div class="kpi-value mt-1" th:text="${totalCartItems}">0</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="kpi-card kpi-success">
+                <div class="kpi-label">Potential Cart Value</div>
+                <div class="kpi-value mt-1"
+                     th:text="'$' + ${#numbers.formatDecimal(totalCartValue != null ? totalCartValue : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(carts)}" class="admin-table-card p-5 text-center text-muted">
+        <i class="bi bi-cart-x fs-1 d-block mb-2"></i>
+        No shopping carts found matching the selected filter.
+    </div>
+
+    <div class="d-grid gap-3" th:unless="${#lists.isEmpty(carts)}">
+        <div th:each="cart : ${carts}" class="admin-table-card overflow-hidden">
+            <div class="p-3 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-dark" th:text="'Cart #' + ${cart.id}">Cart #1</span>
+                    <div>
+                        <span class="fw-bold text-dark" th:text="${cart.customerName ?: 'Unknown Customer'}">Customer</span>
+                        <span class="text-muted small ms-2"
+                              th:if="${cart.customerId != null}"
+                              th:text="'Customer ID #' + ${cart.customerId}">#1</span>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-3 small">
+                    <span>
+                        Items: <strong th:text="${cart.totalItems}">0</strong>
+                    </span>
+                    <span>
+                        Cart Total:
+                        <strong class="text-primary"
+                                th:text="'$' + ${#numbers.formatDecimal(cart.totalAmount != null ? cart.totalAmount : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</strong>
+                    </span>
+                    <span class="text-muted"
+                          th:text="'Updated: ' + ${cart.updatedAt != null ? #temporals.format(cart.updatedAt, 'yyyy-MM-dd HH:mm') : '-'}">Updated</span>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(cart.items)}" class="p-3 text-muted small">
+                <i class="bi bi-inbox me-1"></i>This customer's cart is currently empty.
+            </div>
+
+            <div class="table-responsive" th:unless="${#lists.isEmpty(cart.items)}">
+                <table class="table table-modern align-middle">
+                    <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Unit Price</th>
+                        <th>Quantity</th>
+                        <th>Available Stock</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${cart.items}">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img th:src="${item.productImage != null and !#strings.isEmpty(item.productImage) ? item.productImage : '/images/placeholder.svg'}"
+                                     onerror="this.onerror=null;this.src='/images/placeholder.svg';"
+                                     class="table-thumb" alt="Product">
+                                <div>
+                                    <div class="fw-semibold text-dark" th:text="${item.productName}">Product</div>
+                                    <small class="text-muted" th:text="'Product #' + ${item.productId}">#1</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(item.unitPrice != null ? item.unitPrice : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                        <td>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle"
+                                  th:text="${item.quantity}">1</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${item.availableStock != null and item.quantity != null and item.availableStock < item.quantity} ? ' bg-danger' : ' bg-light text-dark border'"
+                                  th:text="${item.availableStock != null ? item.availableStock + ' available' : '-'}">-</span>
+                        </td>
+                        <td class="text-end fw-bold"
+                            th:text="'$' + ${#numbers.formatDecimal(item.subtotal != null ? item.subtotal : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

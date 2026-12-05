@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/store-layout :: head('My Orders')}"></head>
+<body class="storefront-body">
+<nav th:replace="~{fragments/store-layout :: navbar}"></nav>
+<div th:replace="~{fragments/store-layout :: alerts}"></div>
+
+<main class="storefront-main py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1">My Orders</h1>
+                <p class="text-muted small mb-0">Track order fulfillment status, line items, and payments</p>
+            </div>
+            <a th:href="@{/shop}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-bag me-1"></i>Continue Shopping
+            </a>
+        </div>
+
+        <div th:if="${orderedNumber != null and !#strings.isEmpty(orderedNumber)}"
+             class="alert alert-success border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+                <i class="bi bi-bag-check-fill me-2"></i>
+                Thank you! Order <strong th:text="${orderedNumber}">ORD-0001</strong> has been received and is awaiting confirmation.
+            </div>
+        </div>
+
+        <!-- Selected Order Detail Panel (/my-orders/{id}) -->
+        <section th:if="${selectedOrder != null}" class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+            <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <span class="small text-muted d-block">Order Details</span>
+                    <h2 class="h5 fw-bold mb-0" th:text="${selectedOrder.orderNumber}">ORD-2026-0001</h2>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="status-badge"
+                          th:classappend="'status-' + ${#strings.toLowerCase(selectedOrder.status.name())}"
+                          th:text="${selectedOrder.status}">PENDING</span>
+                    <a th:href="@{/my-orders}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-list-ul me-1"></i>All Orders
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded-3 h-100">
+                            <div class="small text-muted mb-1">Order Placed</div>
+                            <div class="fw-semibold"
+                                 th:text="${selectedOrder.createdAt != null ? #temporals.format(selectedOrder.createdAt, 'MMM dd, yyyy HH:mm') : '-'}">
+                                Date
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="p-3 bg-light rounded-3 h-100">
+                            <div class="small text-muted mb-1">Shipping Address</div>
+                            <div class="fw-semibold" th:text="${selectedOrder.shippingAddress}">Address</div>
+                            <div class="small text-muted mt-1" th:if="${selectedOrder.note != null and !#strings.isEmpty(selectedOrder.note)}"
+                                 th:text="'Note: ' + ${selectedOrder.note}">Note</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-primary-subtle rounded-3 h-100 text-md-end">
+                            <div class="small text-primary-emphasis mb-1">Order Total</div>
+                            <div class="fs-4 fw-bold text-primary"
+                                 th:text="'$' + ${#numbers.formatDecimal(selectedOrder.totalAmount, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="h6 fw-bold mb-2">Order Items</h3>
+                <div class="table-responsive mb-4">
+                    <table class="table table-modern align-middle">
+                        <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${selectedOrder.items}">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img class="table-thumb"
+                                         th:src="${item.productImage != null and !#strings.isEmpty(item.productImage) ? item.productImage : '/images/placeholder.svg'}"
+                                         th:alt="${item.productName}">
+                                    <a th:if="${item.productId != null}"
+                                       th:href="@{/shop/products/{id}(id=${item.productId})}"
+                                       class="fw-semibold text-dark" th:text="${item.productName}">Product</a>
+                                    <span th:if="${item.productId == null}"
+                                          class="fw-semibold" th:text="${item.productName}">Product</span>
+                                </div>
+                            </td>
+                            <td class="text-end"
+                                th:text="'$' + ${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                            <td class="text-center" th:text="${item.quantity}">1</td>
+                            <td class="text-end fw-bold"
+                                th:text="'$' + ${#numbers.formatDecimal(item.subtotal, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="h6 fw-bold mb-2">Payments</h3>
+                <div th:if="${#lists.isEmpty(selectedOrder.payments)}" class="text-muted small">
+                    No payment records attached yet.
+                </div>
+                <div class="row g-2" th:if="${!#lists.isEmpty(selectedOrder.payments)}">
+                    <div class="col-md-6" th:each="pay : ${selectedOrder.payments}">
+                        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold small" th:text="${pay.paymentMethod}">COD</div>
+                                <div class="text-muted" style="font-size: 0.78rem;"
+                                     th:if="${pay.transactionRef != null and !#strings.isEmpty(pay.transactionRef)}"
+                                     th:text="'Ref: ' + ${pay.transactionRef}">Ref</div>
+                                <div class="text-muted" style="font-size: 0.78rem;"
+                                     th:if="${pay.paidAt != null}"
+                                     th:text="'Paid: ' + ${#temporals.format(pay.paidAt, 'MMM dd, yyyy HH:mm')}">Paid</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold mb-1"
+                                     th:text="'$' + ${#numbers.formatDecimal(pay.amount, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                                <span class="status-badge"
+                                      th:classappend="'status-' + ${#strings.toLowerCase(pay.status.name())}"
+                                      th:text="${pay.status}">PENDING</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(orders) and selectedOrder == null}"
+             class="card border-0 shadow-sm rounded-4 p-5 text-center">
+            <div class="fs-1 text-muted mb-2"><i class="bi bi-receipt"></i></div>
+            <h2 class="h5 fw-bold">No orders yet</h2>
+            <p class="text-muted mb-4">When you place an order from your cart or win an auction, it will appear here.</p>
+            <div>
+                <a th:href="@{/shop}" class="btn btn-primary px-4">Start Shopping</a>
+            </div>
+        </div>
+
+        <!-- Orders List -->
+        <div class="vstack gap-3" th:if="${!#lists.isEmpty(orders)}">
+            <div class="card border-0 shadow-sm rounded-4 p-4" th:each="order : ${orders}"
+                 th:classappend="${selectedOrder != null and selectedOrder.id == order.id} ? 'border border-primary'">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-4">
+                        <div class="small text-muted"
+                             th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'MMM dd, yyyy HH:mm') : '-'}">
+                            Date
+                        </div>
+                        <h3 class="h6 fw-bold mb-1">
+                            <a th:href="@{/my-orders/{id}(id=${order.id})}" class="text-dark"
+                               th:text="${order.orderNumber}">ORD-2026-0001</a>
+                        </h3>
+                        <span class="status-badge"
+                              th:classappend="'status-' + ${#strings.toLowerCase(order.status.name())}"
+                              th:text="${order.status}">PENDING</span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="small text-muted">Items &amp; Delivery</div>
+                        <div class="fw-semibold small"
+                             th:text="${#lists.size(order.items)} + ' item(s)'">1 item</div>
+                        <div class="small text-muted text-truncate" th:text="${order.shippingAddress}">Address</div>
+                    </div>
+
+                    <div class="col-md-4 text-md-end">
+                        <div class="small text-muted">Total Amount</div>
+                        <div class="fs-5 fw-bold text-primary mb-2"
+                             th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT')}">$0.00</div>
+                        <a th:href="@{/my-orders/{id}(id=${order.id})}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-eye me-1"></i>View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/store-layout :: footer}"></footer>
+<th:block th:replace="~{fragments/store-layout :: scripts}"></th:block>
+</body>
+</html>

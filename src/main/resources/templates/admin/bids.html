@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('Bidding Management', 'bids', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Module 11: Bidding Management</h2>
+            <p class="text-muted small mb-0">Audit live and historical bids placed across all product auctions.</p>
+        </div>
+        <a th:href="@{/admin/auctions}" class="btn btn-outline-primary">
+            <i class="bi bi-hammer me-1"></i>Manage Auctions
+        </a>
+    </div>
+
+    <!-- Filter by Auction -->
+    <div class="admin-table-card p-3 mb-4">
+        <form th:action="@{/admin/bids}" method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-9">
+                <label for="auctionId" class="form-label small fw-semibold text-muted mb-1">Filter by Auction</label>
+                <select id="auctionId" name="auctionId" class="form-select">
+                    <option value="">All Auctions</option>
+                    <option th:each="auc : ${auctions}"
+                            th:value="${auc.id}"
+                            th:text="${'#' + auc.id + ' - ' + auc.title + ' (' + auc.status.name() + ')'}"
+                            th:selected="${selectedAuctionId != null and selectedAuctionId == auc.id}">Auction</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i>Filter
+                </button>
+                <a th:href="@{/admin/bids}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bids Table -->
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                <tr>
+                    <th>Bid ID</th>
+                    <th>Auction</th>
+                    <th>Bidder</th>
+                    <th>Bid Amount</th>
+                    <th>Bid Time</th>
+                    <th class="text-end">Live Link</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(bids)}">
+                    <td colspan="6" class="text-center text-muted py-5">No bids recorded yet.</td>
+                </tr>
+                <tr th:each="bid : ${bids}">
+                    <td class="text-muted fw-semibold" th:text="'#' + ${bid.id}">#1</td>
+                    <td>
+                        <a th:href="@{/admin/bids(auctionId=${bid.auctionId})}"
+                           class="fw-bold text-primary"
+                           th:text="${bid.auctionTitle}">Auction Title</a>
+                        <div class="small text-muted" th:text="'Auction #' + ${bid.auctionId}">#1</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-dark" th:text="${bid.bidderName}">Bidder</div>
+                        <small class="text-muted" th:if="${bid.customerId != null}"
+                               th:text="'Customer #' + ${bid.customerId}">#1</small>
+                    </td>
+                    <td class="fw-bold text-success"
+                        th:text="'$' + ${#numbers.formatDecimal(bid.amount != null ? bid.amount : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td class="small text-muted"
+                        th:text="${bid.bidTime != null ? #temporals.format(bid.bidTime, 'yyyy-MM-dd HH:mm:ss') : '-'}">-</td>
+                    <td class="text-end">
+                        <a th:href="@{/auctions/{id}(id=${bid.auctionId})}"
+                           target="_blank"
+                           class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>View Room
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

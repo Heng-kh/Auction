@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout('Products Management', 'products', ~{::#page-content}, null)}">
+<body>
+<div id="page-content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1">Products</h2>
+            <p class="text-muted small mb-0">Manage inventory, pricing, categories, and product images.</p>
+        </div>
+        <a th:href="@{/admin/products/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>New Product
+        </a>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="admin-table-card p-3 mb-4">
+        <form th:action="@{/admin/products}" method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label for="keyword" class="form-label small fw-semibold text-muted mb-1">Search Keyword</label>
+                <input type="text" id="keyword" name="keyword" th:value="${keyword}"
+                       class="form-control" placeholder="Search by product name or description...">
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="categoryId" class="form-label small fw-semibold text-muted mb-1">Category</label>
+                <select id="categoryId" name="categoryId" class="form-select">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat.id}"
+                            th:text="${cat.name}"
+                            th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}">Category</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark flex-grow-1">
+                    <i class="bi bi-search me-1"></i>Filter
+                </button>
+                <a th:href="@{/admin/products}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Products Table -->
+    <div class="admin-table-card">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(products)}">
+                    <td colspan="7" class="text-center text-muted py-5">No products match your criteria.</td>
+                </tr>
+                <tr th:each="prod : ${products}">
+                    <td class="text-muted fw-semibold" th:text="${prod.id}">1</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:src="${prod.image != null and !#strings.isEmpty(prod.image) ? prod.image : '/images/placeholder.svg'}"
+                                 onerror="this.onerror=null;this.src='/images/placeholder.svg';"
+                                 class="table-thumb" alt="Product">
+                            <div>
+                                <div class="fw-bold text-dark" th:text="${prod.name}">Product</div>
+                                <small class="text-muted d-block text-truncate" style="max-width: 260px;"
+                                       th:text="${prod.description ?: ''}">Desc</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border" th:text="${prod.categoryName ?: 'Uncategorized'}">Cat</span>
+                    </td>
+                    <td class="fw-bold"
+                        th:text="'$' + ${#numbers.formatDecimal(prod.price != null ? prod.price : 0, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${prod.quantity != null and prod.quantity <= 5} ? ' bg-danger-subtle text-danger border border-danger-subtle' : ' bg-light text-dark border'"
+                              th:text="${prod.quantity} + ' in stock'">0</span>
+                    </td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${prod.status} ? ' status-active' : ' status-ended'"
+                              th:text="${prod.status} ? 'Active' : 'Inactive'">Active</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            <a th:href="@{/admin/products/{id}/edit(id=${prod.id})}"
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </a>
+                            <form th:action="@{/admin/products/{id}/delete(id=${prod.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this product? Products referenced by orders or auctions cannot be deleted.');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

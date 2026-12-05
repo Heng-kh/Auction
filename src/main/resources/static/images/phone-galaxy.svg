@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="Galaxy Flagship Smartphone">
+  <defs>
+    <linearGradient id="bg-galaxy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="screen-galaxy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" rx="20" fill="url(#bg-galaxy)"/>
+  <ellipse cx="200" cy="268" rx="95" ry="12" fill="#0f172a" opacity="0.12"/>
+  <!-- Phone chassis -->
+  <rect x="126" y="30" width="124" height="232" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>
+  <rect x="131" y="35" width="114" height="222" rx="6" fill="url(#screen-galaxy)"/>
+  <!-- Punch-hole camera -->
+  <circle cx="188" cy="44" r="3" fill="#0f172a"/>
+  <!-- Abstract waves on AMOLED -->
+  <path d="M131 155 Q165 110 198 145 T245 125 L245 257 L131 257 Z" fill="#0ea5e9" opacity="0.35"/>
+  <path d="M131 182 Q175 145 210 172 T245 160 L245 257 L131 257 Z" fill="#818cf8" opacity="0.35"/>
+  <!-- Time & widgets -->
+  <text x="188" y="88" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="700">10:08</text>
+  <rect x="148" y="102" width="80" height="6" rx="3" fill="#bae6fd" opacity="0.8"/>
+  <rect x="145" y="218" width="24" height="24" rx="6" fill="#ffffff" opacity="0.22"/>
+  <rect x="176" y="218" width="24" height="24" rx="6" fill="#ffffff" opacity="0.22"/>
+  <rect x="207" y="218" width="24" height="24" rx="6" fill="#ffffff" opacity="0.22"/>
+  <!-- Stylus beside phone -->
+  <g transform="translate(274, 58) rotate(8)">
+    <rect x="0" y="0" width="10" height="175" rx="5" fill="#334155" stroke="#64748b" stroke-width="1"/>
+    <rect x="2" y="18" width="6" height="24" rx="2" fill="#38bdf8"/>
+    <polygon points="2,175 8,175 5,190" fill="#94a3b8"/>
+  </g>
+</svg>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/admin-layout :: layout(${isEdit} ? 'Edit Product' : 'New Product', 'products', ~{::#page-content}, ~{::#page-scripts})}">
+<body>
+<div id="page-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 fw-bold mb-1" th:text="${isEdit} ? 'Edit Product' : 'Create Product'">Product Form</h2>
+            <p class="text-muted small mb-0">Set pricing, stock, category, and image (URL or uploaded file).</p>
+        </div>
+        <a th:href="@{/admin/products}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Products
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <div class="admin-table-card p-4">
+                <form th:action="${isEdit} ? @{/admin/products/{id}(id=${productId})} : @{/admin/products}"
+                      th:object="${productRequest}"
+                      method="post"
+                      enctype="multipart/form-data">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-8">
+                            <label for="name" class="form-label fw-semibold">Product Name <span class="text-danger">*</span></label>
+                            <input type="text" id="name" th:field="*{name}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('name')} ? ' is-invalid'"
+                                   placeholder="e.g. iPhone 16 Pro Max" required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Invalid name</div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="categoryId" class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                            <select id="categoryId" th:field="*{categoryId}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('categoryId')} ? ' is-invalid'" required>
+                                <option value="">Select Category</option>
+                                <option th:each="cat : ${categories}"
+                                        th:value="${cat.id}"
+                                        th:text="${cat.name}">Category</option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">Required</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-semibold">Description</label>
+                        <textarea id="description" th:field="*{description}" rows="4"
+                                  class="form-control"
+                                  placeholder="Detailed product specifications and highlights..."></textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label for="price" class="form-label fw-semibold">Price (USD) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" id="price" th:field="*{price}" step="0.01" min="0.01"
+                                       class="form-control"
+                                       th:classappend="${#fields.hasErrors('price')} ? ' is-invalid'"
+                                       placeholder="0.00" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Invalid price</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="quantity" class="form-label fw-semibold">Stock Quantity <span class="text-danger">*</span></label>
+                            <input type="number" id="quantity" th:field="*{quantity}" min="0" step="1"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('quantity')} ? ' is-invalid'"
+                                   required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}">Invalid quantity</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="imageUrlInput" class="form-label fw-semibold">Image URL / Path</label>
+                        <input type="text" id="imageUrlInput" th:field="*{image}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('image')} ? ' is-invalid'"
+                               placeholder="/images/phone-pro.svg or https://...">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('image')}" th:errors="*{image}">Invalid image URL</div>
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            <small class="text-muted me-1 align-self-center">Quick SVGs:</small>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 preset-img-btn" data-src="/images/phone-pro.svg">Phone</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 preset-img-btn" data-src="/images/laptop-pro.svg">Laptop</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 preset-img-btn" data-src="/images/headphones.svg">Headphones</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 preset-img-btn" data-src="/images/smartwatch.svg">Watch</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 preset-img-btn" data-src="/images/tablet.svg">Tablet</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 preset-img-btn" data-src="/images/keyboard.svg">Keyboard</button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 preset-img-btn" data-src="/images/speaker.svg">Speaker</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="imageFileInput" class="form-label fw-semibold">Or Upload Product Image File</label>
+                        <input type="file" id="imageFileInput" name="imageFile" class="form-control"
+                               accept=".png,.jpg,.jpeg,.gif,.webp,.svg,image/*">
+                        <div class="form-text">Uploading a file overrides the Image URL field (allowed: png, jpg, jpeg, gif, webp, svg, max 10MB).</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="statusSwitch" th:field="*{status}">
+                            <label class="form-check-label fw-semibold" for="statusSwitch">Active (available for purchase)</label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a th:href="@{/admin/products}" class="btn btn-light border">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i>
+                            <span th:text="${isEdit} ? 'Update Product' : 'Create Product'">Save</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="admin-table-card p-4 text-center">
+                <h3 class="h6 fw-bold mb-3">Image Preview</h3>
+                <div class="product-img-wrap rounded-3 mb-3">
+                    <img id="productImagePreview"
+                         th:src="${productRequest.image != null and !#strings.isEmpty(productRequest.image) ? productRequest.image : '/images/placeholder.svg'}"
+                         onerror="this.onerror=null;this.src='/images/placeholder.svg';"
+                         alt="Preview">
+                </div>
+                <div class="small text-muted">Preview updates when you enter a URL, pick a preset SVG, or choose a local file.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block id="page-scripts">
+    <script>
+        (function () {
+            const urlInput = document.getElementById('imageUrlInput');
+            const fileInput = document.getElementById('imageFileInput');
+            const preview = document.getElementById('productImagePreview');
+
+            document.querySelectorAll('.preset-img-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const src = btn.getAttribute('data-src');
+                    if (urlInput) urlInput.value = src;
+                    if (fileInput) fileInput.value = '';
+                    if (preview) preview.src = src;
+                });
+            });
+
+            if (urlInput && preview) {
+                urlInput.addEventListener('input', function () {
+                    const val = urlInput.value.trim();
+                    preview.src = val || '/images/placeholder.svg';
+                });
+            }
+
+            if (fileInput && preview) {
+                fileInput.addEventListener('change', function () {
+                    const file = fileInput.files && fileInput.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function (ev) {
+                            preview.src = ev.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+        })();
+    </script>
+</th:block>
+</body>
+</html>
